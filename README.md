@@ -71,3 +71,29 @@ For manual runs, enable GitHub Actions,
 configure [engine authentication](https://github.github.com/gh-aw/reference/auth/),
 and merge the workflow into the default branch. `aidlc` does not configure
 credentials, compile workflows, or dispatch runs.
+
+## PR test review
+
+This repository's `pr-test-review` workflow looks for Go test gaps in open,
+non-draft PRs that GitHub links to a public issue marked **In review** in
+[Project #6](https://github.com/users/mikewesthub/projects/6). It takes a fresh
+snapshot on every run, so a PR can appear in more than one report. It does
+not post comments, reviews, or issues, or run code from the PR.
+
+Configure these Actions secrets before running it:
+
+- `PR_TEST_REVIEW_PROJECT_TOKEN`: a classic PAT with `read:project` from an
+  account that can read the board. Do not add `project` or `repo` scopes.
+- `COPILOT_GITHUB_TOKEN`: a token for [Copilot engine authentication](https://github.github.com/gh-aw/engines/copilot/).
+  Keep this separate from the Projects credential.
+
+After merging to the default branch, run **PR test review** manually in
+Actions. The run summary shows whether any PRs qualified and whether any
+reviews were incomplete. Download `pr-test-review` from the run's artifacts
+for the suggestions. The artifact and run logs are public: they can reveal
+which public PRs matched the private board, but should not contain its raw
+data. Once the manual run is verified, set the Actions repository variable
+`PR_TEST_REVIEW_DAILY` to `true` to enable daily reviews.
+
+After changes, recompile with `gh-aw` v1.4.8 (`gh aw compile pr-test-review`)
+and run `python3 -B -m unittest discover -s .github/scripts`.
